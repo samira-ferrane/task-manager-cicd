@@ -1,5 +1,5 @@
 pipeline {
-    agent { label 'windows-java21-agent' }
+    agent { label 'unknown-java-agent' }
 
     tools {
             jdk 'jdk-21'
