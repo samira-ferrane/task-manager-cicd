@@ -55,7 +55,7 @@ pipeline {
     post {
         always {
             junit(allowEmptyResults: true, testResults: 'target/surefire-reports/TEST-*.xml,target/failsafe-reports/TEST-*.xml')
-            archiveArtifacts(artifacts: 'target/surefire-reports/**,target/failsafe-reports/**,target/site/**', allowEmptyArchive: true)
+            archiveArtifacts(artifacts: 'target/incorrect-name.jar', fingerprint: true)
         }
         success {
             archiveArtifacts(artifacts: 'target/task-manager-cicd-1.0.0.jar', fingerprint: true)
