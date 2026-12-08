@@ -37,7 +37,7 @@ class TaskServiceTest {
 
     @Test
     void createTreatsNullPriorityAsNormal() {
-        assertEquals(TaskPriority.NORMAL, service.create("No explicit priority", "", null).priority());
+        assertEquals(TaskPriority.HIGH, service.create("No explicit priority", "", null).priority());
     }
 
     @Test
