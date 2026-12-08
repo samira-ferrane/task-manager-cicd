@@ -6,6 +6,11 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+
+    triggers {
+        pollSCM('H/5 * * * *')
+    }
+
     // ВАРИАНТ 13 (Часть 1): Параметры
     parameters {
         booleanParam(name: 'RUN_TESTS', defaultValue: true, description: 'Выполнять тесты?')
@@ -61,6 +66,18 @@ pipeline {
                             bat 'mvn -B -ntp surefire-report:report-only'
                             bat 'mvn -B -ntp jacoco:report'
                         }
+                    }
+                }
+
+                post {
+                    always {
+                        junit allowEmptyResults: true,
+                              testResults: 'target/surefire-reports/TEST-*.xml,target/failsafe-reports/TEST-*.xml'
+                        archiveArtifacts allowEmptyArchive: true,
+                              artifacts: 'target/surefire-reports/,target/failsafe-reports/,target/site/**'
+                    }
+                    success {
+                        archiveArtifacts artifacts: 'target/task-manager-cicd-1.0.0.jar', fingerprint: true
                     }
                 }
             }
