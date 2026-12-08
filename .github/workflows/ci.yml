@@ -25,26 +25,35 @@ concurrency:
 jobs:
 
   verify:
-    name: Build, unit and integration tests
+    name: Build and test (Java ${{ matrix.java-version }})
     runs-on: windows-latest
+
+    strategy:
+      matrix:
+        java-version: [ '17', '21' ]
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Set up JDK 21
+
+      - name: Set up JDK ${{ matrix.java-version }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.java-version }}
           cache: maven
+
       - name: Show toolchain
         shell: pwsh
         run: |
           java -version
           mvn -version
           git --version
+
       - name: Build and verify
         shell: pwsh
         run: mvn -B -ntp clean verify
+
       - name: Generate Surefire HTML report
         if: always()
         shell: pwsh
@@ -57,6 +66,7 @@ jobs:
           } else {
             Write-Host 'Surefire reports are absent.'
           }
+
       - name: Generate JaCoCo HTML report
         if: always()
         shell: pwsh
@@ -69,11 +79,12 @@ jobs:
           } else {
             Write-Host 'JaCoCo execution data is absent.'
           }
+
       - name: Upload test and coverage reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports-windows
+          name: test-reports-windows-java-${{ matrix.java-version }}
           path: |
             target/surefire-reports/**
             target/failsafe-reports/**
@@ -81,16 +92,17 @@ jobs:
             target/site/jacoco/**
           if-no-files-found: warn
           retention-days: 7
+
       - name: Upload executable JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: task-manager-jar
+          name: task-manager-jar-java-${{ matrix.java-version }}
           path: target/task-manager-cicd-1.0.0.jar
           if-no-files-found: error
           retention-days: 7
-  docker-build-smoke-test:
 
+  docker-build-smoke-test:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_docker }}
     name: Build and smoke-test Linux image
     needs: verify
