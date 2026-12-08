@@ -28,7 +28,7 @@ jobs:
     name: Build, unit and integration tests
     runs-on: windows-latest
     steps:
-  - name: Checkout source
+      - name: Checkout source
         uses: actions/checkout@v4
       - name: Set up JDK 21
         uses: actions/setup-java@v4
